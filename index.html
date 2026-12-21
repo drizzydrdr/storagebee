@@ -21,6 +21,8 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
   <script src="auth.js"></script>
   <script src="data.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="import.js"></script>
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -208,6 +210,14 @@
     .btn-outline  { background: var(--white); color: var(--navy); border: 2px solid var(--navy); }
     .btn-gold     { background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%); color: var(--navy); box-shadow: var(--shadow-gold); }
     .btn-success  { background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%); color: var(--navy); box-shadow: var(--shadow-gold); }
+
+    /* ══ EXCEL IMPORT ══ */
+    #importModal { display: none; position: fixed; inset: 0; z-index: 900; background: rgba(13,27,53,0.55); align-items: center; justify-content: center; padding: 20px; }
+    #importModal.open { display: flex; }
+    .import-sheet { background: var(--white); border-radius: var(--radius-md); padding: 20px; width: 100%; max-width: 420px; max-height: 90vh; overflow: auto; }
+    .import-title { font-size: 16px; font-weight: 900; color: var(--text); margin-bottom: 10px; }
+    #importText { white-space: pre-line; font-size: 14px; color: var(--text); margin-bottom: 14px; line-height: 1.8; }
+    #importReviewRow { display: none; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
 
     /* ══ FORM VIEW ══ */
     .form-title { font-size: 22px; font-weight: 900; color: var(--text); margin-bottom: 6px; }
@@ -758,6 +768,17 @@
   </div>
 </div>
 
+<!-- ═══ Excel import dialog ═══ -->
+<div id="importModal">
+  <div class="import-sheet">
+    <div class="import-title">استيراد من Excel</div>
+    <div id="importText"></div>
+    <label id="importReviewRow"><input type="checkbox" id="importReview" checked> أضف «(يحتاج مراجعة)» بعد اسم الأصناف غير المؤكدة</label>
+    <button class="btn btn-primary" id="importConfirmBtn" onclick="confirmImport()"></button>
+    <button class="btn btn-outline" id="importCancelBtn" onclick="closeImportModal()">إلغاء</button>
+  </div>
+</div>
+
 <!-- ═══ Reason modal (decrease / delete) ═══ -->
 <div id="reasonModal">
   <div class="reason-sheet">
@@ -823,6 +844,8 @@
 
       <button class="btn btn-success" id="exportBtn" onclick="generatePDF()">تصدير تقرير PDF</button>
       <button class="btn btn-primary" id="exportHtmlBtn" onclick="generateHTML()">تصدير تقرير تفاعلي 📲</button>
+      <button class="btn btn-outline" id="importBtn" onclick="document.getElementById('importInput').click()">استيراد من Excel 📥</button>
+      <input type="file" id="importInput" accept=".xlsx" hidden onchange="handleImportFile(this.files[0]); this.value=''">
 
     </section>
 
